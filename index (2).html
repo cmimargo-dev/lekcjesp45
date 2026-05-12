@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<title>Lekcje – licznik czasu</title>
+
+<style>
+    body {
+        margin: 0;
+        background: #001e4d; /* ciemne niebieskie */
+        color: #ffffff;
+        font-family: Arial, Helvetica, sans-serif;
+        padding: 30px;
+        box-sizing: border-box;
+    }
+
+    /* WSPÓLNY PANEL – USTALA SZEROKOŚĆ */
+    .panel {
+        width: fit-content;   /* dopasowanie do treści */
+        max-width: 50%;       /* maks. połowa ekranu */
+    }
+
+    .box {
+        background: rgba(255,255,255,0.10);
+        padding: 20px 25px;
+        border-radius: 16px;
+        margin-bottom: 25px;
+        text-align: left;
+        width: 100%;          /* oba boxy identycznej szerokości */
+        box-sizing: border-box;
+    }
+
+    .date {
+        font-size: 40px;
+    }
+
+    .clock {
+        font-size: 64px;
+        font-weight: bold;
+        margin-top: 6px;
+    }
+
+    .label {
+        font-size: 48px;
+    }
+
+    .timer {
+        font-size: 110px;
+        font-weight: bold;
+        margin-top: 10px;
+    }
+</style>
+</head>
+
+<body>
+
+<div class="panel">
+
+    <!-- DATA + GODZINA -->
+    <div class="box">
+        <div class="date" id="date">—</div>
+        <div class="clock" id="clock">00:00:00</div>
+    </div>
+
+    <!-- LICZNIK -->
+    <div class="box">
+        <div class="label" id="label">—</div>
+        <div class="timer" id="timer">00:00</div>
+    </div>
+
+</div>
+
+<script>
+/* ================= PLAN LEKCJI ================= */
+const plan = [
+    { start: "08:00", end: "08:50", type: "lesson" },
+    { start: "08:50", end: "09:00", type: "break" },
+    { start: "09:00", end: "09:45", type: "lesson" },
+    { start: "09:45", end: "09:55", type: "break" },
+    { start: "09:55", end: "10:40", type: "lesson" },
+    { start: "10:40", end: "10:55", type: "break" },
+    { start: "10:55", end: "11:40", type: "lesson" },
+    { start: "11:40", end: "11:50", type: "break" },
+    { start: "11:50", end: "12:35", type: "lesson" },
+    { start: "12:35", end: "12:45", type: "break" },
+    { start: "12:45", end: "13:30", type: "lesson" },
+    { start: "13:30", end: "13:50", type: "break" },
+    { start: "13:50", end: "14:35", type: "lesson" },
+    { start: "14:35", end: "14:45", type: "break" },
+    { start: "14:45", end: "15:30", type: "lesson" }
+];
+/* ============================================== */
+
+const days = [
+    "Niedziela","Poniedziałek","Wtorek",
+    "Środa","Czwartek","Piątek","Sobota"
+];
+
+const months = [
+    "stycznia","lutego","marca","kwietnia",
+    "maja","czerwca","lipca","sierpnia",
+    "września","października","listopada","grudnia"
+];
+
+function timeToDate(t) {
+    const [h, m] = t.split(":");
+    const d = new Date();
+    d.setHours(h, m, 0, 0);
+    return d;
+}
+
+function updateDateTime() {
+    const now = new Date();
+    document.getElementById("date").innerText =
+        `${days[now.getDay()]}, ${now.getDate()} ${months[now.getMonth()]}`;
+    document.getElementById("clock").innerText =
+        now.toLocaleTimeString("pl-PL");
+}
+
+function updateCounter() {
+    const now = new Date();
+    let active = false;
+
+    for (const p of plan) {
+        const start = timeToDate(p.start);
+        const end = timeToDate(p.end);
+
+        if (now >= start && now < end) {
+            const sec = Math.floor((end - now) / 1000);
+            const min = String(Math.floor(sec / 60)).padStart(2, "0");
+            const s = String(sec % 60).padStart(2, "0");
+
+            document.getElementById("label").innerText =
+                p.type === "lesson"
+                ? "Do końca lekcji"
+                : "Do końca przerwy";
+
+            document.getElementById("timer").innerText = `${min}:${s}`;
+            active = true;
+            break;
+        }
+    }
+
+    if (!active) {
+        document.getElementById("label").innerText = "Brak zajęć";
+        document.getElementById("timer").innerText = "--:--";
+    }
+}
+
+setInterval(() => {
+    updateDateTime();
+    updateCounter();
+}, 1000);
+
+updateDateTime();
+updateCounter();
+</script>
+
+</body>
+</html>
